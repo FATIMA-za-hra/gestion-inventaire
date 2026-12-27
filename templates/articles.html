@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div class="titre"><h1>Articles</h1>
+<button onclick="formulaire.showModal()">+ Nouvel article</button></div>
+
+{% set a = article or ['','','','','','',''] %}
+<dialog id="formulaire">
+<h1>{{ 'Modifier un article' if article else 'Nouvel article' }}</h1>
+<form class="grille" method="post" action="/articles/enregistrer">
+  <input type="hidden" name="mode" value="{{ 'modifier' if article else 'ajouter' }}">
+  {% for nom, texte in [('reference','Référence'),('nom','Nom'),('categorie','Catégorie'),('description','Description'),('stock_initial','Stock initial'),('stock_securite','Stock de sécurité'),('prix','Prix')] %}
+  <label>{{ texte }}<input name="{{ nom }}" value="{{ a[loop.index0] if a[loop.index0] is not none else '' }}"
+    {% if nom in ['reference','nom','categorie'] %}required{% endif %}
+    {% if article and nom in ['reference','stock_initial'] %}readonly{% endif %}></label>
+  {% endfor %}
+  <button>Enregistrer</button>
+  {% if article %}
+  <a href="/articles">Fermer</a>
+  {% else %}
+  <button type="button" class="gris" onclick="formulaire.close()">Fermer</button>
+  {% endif %}</form>
+</dialog>
+{% if article %}<script>formulaire.showModal()</script>{% endif %}
+
+<section><form class="grille">
+  <label>Recherche<input name="q" value="{{ q }}"></label>
+  <label>Catégorie<select name="categorie"><option value="">Toutes</option>
+    {% for c in categories %}<option {{ 'selected' if c == categorie }}>{{ c }}</option>{% endfor %}</select></label>
+  <label>État<select name="etat"><option value="">Tous</option>
+    {% for e in ['NORMAL','STOCK_FAIBLE','RUPTURE'] %}<option {{ 'selected' if e == etat }}>{{ e }}</option>{% endfor %}</select></label>
+  <button>Filtrer</button><a href="/articles">Effacer</a>
+</form></section>
+
+<section class="defile">
+<h2>{{ lignes|length }} article(s)</h2>
+<table>
+<tr><th>Référence</th><th>Nom</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>État</th><th>Actions</th></tr>
+{% for ref, nom, cat, stock, et in lignes %}
+<tr><td>{{ ref }}</td><td>{{ nom }}</td><td>{{ cat }}</td><td>{{ prix[ref] if prix[ref] is not none else '-' }}</td><td>{{ stock }}</td><td><span class="badge {{ et }}">{{ et }}</span></td>
+<td><form method="post" action="/articles/desactiver" onsubmit="return confirm('Désactiver cet article ?')">
+<a href="/articles?ref={{ ref|urlencode }}">Modifier</a>
+<input type="hidden" name="reference" value="{{ ref }}"><button class="danger">Désactiver</button></form></td></tr>
+{% else %}<tr><td colspan="7">Aucun article pour ces filtres.</td></tr>
+{% endfor %}
+</table></section>
+{% endblock %}
