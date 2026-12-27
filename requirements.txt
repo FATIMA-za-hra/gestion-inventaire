@@ -1,3 +1,5 @@
 matplotlib
 sympy
 pytest
+psycopg[binary]
+flask
