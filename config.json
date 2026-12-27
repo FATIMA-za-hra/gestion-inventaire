@@ -1,0 +1,11 @@
+{
+  "date_reference": "2026-11-30",
+  "periode_debut": "2026-11-01",
+  "periode_fin": "2026-11-30",
+  "horizon_couverture_jours": 14,
+  "delais_simules_jours": [
+    2,
+    5
+  ],
+  "destinataire_alertes": "responsable.stock@example.com"
+}

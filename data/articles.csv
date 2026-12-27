@@ -1,0 +1,26 @@
+reference,designation,unite,delai_jours,stock_securite
+ART001,Clavier HP,piece,2,8
+ART002,Souris Logitech,piece,2,8
+ART003,Ecran Dell 24 pouces,piece,5,5
+ART004,Ordinateur portable,piece,2,4
+ART005,Cable HDMI,piece,5,10
+ART006,Cable Ethernet,piece,5,10
+ART007,Routeur WiFi,piece,2,4
+ART008,Switch 8 ports,piece,2,3
+ART009,Disque SSD 1To,piece,5,5
+ART010,Disque dur externe,piece,2,5
+ART011,Cle USB 64Go,piece,5,10
+ART012,Casque audio,piece,2,6
+ART013,Webcam HD,piece,2,5
+ART014,Imprimante laser,piece,2,3
+ART015,Toner noir,piece,5,8
+ART016,Papier A4,ramette,5,12
+ART017,Onduleur,piece,2,3
+ART018,Multiprise,piece,5,8
+ART019,Projecteur,piece,2,2
+ART020,Adaptateur USB-C,piece,2,6
+ART021,Support ordinateur,piece,2,5
+ART022,Ventilateur PC,piece,2,5
+ART023,Memoire RAM 16Go,piece,2,4
+ART024,Telephone IP,piece,2,3
+ART025,Batterie externe,piece,2,6

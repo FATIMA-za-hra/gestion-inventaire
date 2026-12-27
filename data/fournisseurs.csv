@@ -1,0 +1,3 @@
+id_fournisseur,nom,telephone,email,adresse,delai_livraison_jours
+1,Fournisseur A,0600000001,contactA@example.com,"Casablanca, Maroc",2
+2,Fournisseur B,0600000002,contactB@example.com,"Rabat, Maroc",5

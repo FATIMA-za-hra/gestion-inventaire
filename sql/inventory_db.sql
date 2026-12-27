@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS article_fournisseur (
                             CHECK (prix_achat IS NULL OR prix_achat >= 0),
     delai_specifique_jours  INTEGER
                             CHECK (delai_specifique_jours IS NULL OR delai_specifique_jours >= 0),
+    principal               BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (id_article, id_fournisseur)
 );
 
@@ -157,103 +158,39 @@ CREATE INDEX IF NOT EXISTS idx_alerte_statut_date
 CREATE INDEX IF NOT EXISTS idx_approvisionnement_fournisseur
     ON approvisionnement (id_fournisseur);
 
--- View: current stock = initial stock + valid entries - valid exits.
--- Annulled movements are excluded; original rows remain available for audit.
-CREATE OR REPLACE VIEW v_etat_stock AS
-SELECT
-    a.id_article,
-    a.reference,
-    a.nom,
-    a.categorie,
-    a.stock_initial,
-    COALESCE(SUM(
-        CASE
-            WHEN m.statut = 'VALIDE' AND m.type_mouvement = 'ENTREE'
-            THEN m.quantite ELSE 0
-        END
-    ), 0) AS total_entrees,
-    COALESCE(SUM(
-        CASE
-            WHEN m.statut = 'VALIDE' AND m.type_mouvement = 'SORTIE'
-            THEN m.quantite ELSE 0
-        END
-    ), 0) AS total_sorties,
-    a.stock_initial
-      + COALESCE(SUM(
-          CASE
-              WHEN m.statut = 'VALIDE' AND m.type_mouvement = 'ENTREE'
-              THEN m.quantite ELSE 0
-          END
-        ), 0)
-      - COALESCE(SUM(
-          CASE
-              WHEN m.statut = 'VALIDE' AND m.type_mouvement = 'SORTIE'
-              THEN m.quantite ELSE 0
-          END
-        ), 0) AS stock_disponible,
-    a.stock_securite,
-    CASE
-        WHEN a.stock_initial
-          + COALESCE(SUM(CASE WHEN m.statut = 'VALIDE' AND m.type_mouvement = 'ENTREE'
-                               THEN m.quantite ELSE 0 END), 0)
-          - COALESCE(SUM(CASE WHEN m.statut = 'VALIDE' AND m.type_mouvement = 'SORTIE'
-                               THEN m.quantite ELSE 0 END), 0) <= 0
-            THEN 'RUPTURE'
-        WHEN a.stock_initial
-          + COALESCE(SUM(CASE WHEN m.statut = 'VALIDE' AND m.type_mouvement = 'ENTREE'
-                               THEN m.quantite ELSE 0 END), 0)
-          - COALESCE(SUM(CASE WHEN m.statut = 'VALIDE' AND m.type_mouvement = 'SORTIE'
-                               THEN m.quantite ELSE 0 END), 0) <= a.stock_securite
-            THEN 'STOCK_FAIBLE'
-        ELSE 'NORMAL'
-    END AS etat_stock
-FROM article a
-LEFT JOIN mouvement m ON m.id_article = a.id_article
-GROUP BY a.id_article;
+-- Le stock a une date choisie est calcule en Python (pas de vue SQL).
 
 COMMIT;
 
--- ============================================================
--- After running this script, verify with:
--- SELECT * FROM article;
--- SELECT * FROM v_etat_stock;
--- ============================================================
+-- DONNEES DE DEMONSTRATION : a executer sur une base neuve
+BEGIN;
 
-
--- ============================================================
--- OPTIONAL DEMONSTRATION DATA REQUIRED BY THE PROJECT BRIEF
--- Inserts 25 sample articles, 2 suppliers and 120 dated movements.
--- Safe to re-run: demo movements are inserted only if none exist.
--- ============================================================
-
-INSERT INTO article
-    (reference, nom, categorie, description, stock_initial, stock_securite, prix_unitaire)
-VALUES
-    ('ART001', 'Clavier HP', 'Informatique', 'Clavier USB', 30, 8, 250.00),
-    ('ART002', 'Souris Logitech', 'Informatique', 'Souris optique USB', 30, 8, 120.00),
-    ('ART003', 'Ecran Dell 24 pouces', 'Ecrans', 'Moniteur 24 pouces', 30, 5, 1800.00),
-    ('ART004', 'Ordinateur portable', 'Informatique', 'Ordinateur portable professionnel', 30, 4, 7500.00),
-    ('ART005', 'Cable HDMI', 'Accessoires', 'Cable HDMI 2 metres', 30, 10, 45.00),
-    ('ART006', 'Cable Ethernet', 'Reseau', 'Cable reseau RJ45', 30, 10, 25.00),
-    ('ART007', 'Routeur WiFi', 'Reseau', 'Routeur sans fil', 30, 4, 650.00),
-    ('ART008', 'Switch 8 ports', 'Reseau', 'Switch Ethernet 8 ports', 30, 3, 480.00),
-    ('ART009', 'Disque SSD 1To', 'Stockage', 'SSD interne 1 To', 30, 5, 950.00),
-    ('ART010', 'Disque dur externe', 'Stockage', 'Disque dur externe 2 To', 30, 5, 850.00),
-    ('ART011', 'Cle USB 64Go', 'Stockage', 'Cle USB 64 Go', 30, 10, 90.00),
-    ('ART012', 'Casque audio', 'Accessoires', 'Casque avec microphone', 30, 6, 220.00),
-    ('ART013', 'Webcam HD', 'Accessoires', 'Webcam haute definition', 30, 5, 300.00),
-    ('ART014', 'Imprimante laser', 'Impression', 'Imprimante laser monochrome', 30, 3, 2100.00),
-    ('ART015', 'Toner noir', 'Consommables', 'Cartouche toner noire', 30, 8, 420.00),
-    ('ART016', 'Papier A4', 'Consommables', 'Ramette papier A4', 30, 12, 55.00),
-    ('ART017', 'Onduleur', 'Electricite', 'Onduleur 1000 VA', 30, 3, 1100.00),
-    ('ART018', 'Multiprise', 'Electricite', 'Multiprise 5 prises', 30, 8, 85.00),
-    ('ART019', 'Projecteur', 'Audiovisuel', 'Videoprojecteur HD', 30, 2, 4200.00),
-    ('ART020', 'Adaptateur USB-C', 'Accessoires', 'Adaptateur USB-C multiports', 30, 6, 180.00),
-    ('ART021', 'Support ordinateur', 'Accessoires', 'Support ergonomique', 30, 5, 160.00),
-    ('ART022', 'Ventilateur PC', 'Informatique', 'Ventilateur de refroidissement', 30, 5, 75.00),
-    ('ART023', 'Memoire RAM 16Go', 'Informatique', 'Barrette memoire 16 Go', 30, 4, 390.00),
-    ('ART024', 'Telephone IP', 'Telephonie', 'Telephone fixe IP', 30, 3, 780.00),
-    ('ART025', 'Batterie externe', 'Accessoires', 'Batterie externe 10000 mAh', 30, 6, 190.00)
+INSERT INTO article (reference, nom, categorie, description, stock_initial, stock_securite, prix_unitaire) VALUES
+    ('ART001', 'Clavier HP', 'Informatique', 'Clavier USB', 0, 8, 250.00),
+    ('ART002', 'Souris Logitech', 'Informatique', 'Souris optique USB', 0, 8, 120.00),
+    ('ART003', 'Ecran Dell 24 pouces', 'Ecrans', 'Moniteur 24 pouces', 0, 5, 1800.00),
+    ('ART004', 'Ordinateur portable', 'Informatique', 'Ordinateur portable professionnel', 0, 4, 7500.00),
+    ('ART005', 'Cable HDMI', 'Accessoires', 'Cable HDMI 2 metres', 0, 10, 45.00),
+    ('ART006', 'Cable Ethernet', 'Reseau', 'Cable reseau RJ45', 0, 10, 25.00),
+    ('ART007', 'Routeur WiFi', 'Reseau', 'Routeur sans fil', 0, 4, 650.00),
+    ('ART008', 'Switch 8 ports', 'Reseau', 'Switch Ethernet 8 ports', 0, 3, 480.00),
+    ('ART009', 'Disque SSD 1To', 'Stockage', 'SSD interne 1 To', 0, 5, 950.00),
+    ('ART010', 'Disque dur externe', 'Stockage', 'Disque dur externe 2 To', 0, 5, 850.00),
+    ('ART011', 'Cle USB 64Go', 'Stockage', 'Cle USB 64 Go', 0, 10, 90.00),
+    ('ART012', 'Casque audio', 'Accessoires', 'Casque avec microphone', 0, 6, 220.00),
+    ('ART013', 'Webcam HD', 'Accessoires', 'Webcam haute definition', 0, 5, 300.00),
+    ('ART014', 'Imprimante laser', 'Impression', 'Imprimante laser monochrome', 0, 3, 2100.00),
+    ('ART015', 'Toner noir', 'Consommables', 'Cartouche toner noire', 0, 8, 420.00),
+    ('ART016', 'Papier A4', 'Consommables', 'Ramette papier A4', 0, 12, 55.00),
+    ('ART017', 'Onduleur', 'Electricite', 'Onduleur 1000 VA', 0, 3, 1100.00),
+    ('ART018', 'Multiprise', 'Electricite', 'Multiprise 5 prises', 0, 8, 85.00),
+    ('ART019', 'Projecteur', 'Audiovisuel', 'Videoprojecteur HD', 0, 2, 4200.00),
+    ('ART020', 'Adaptateur USB-C', 'Accessoires', 'Adaptateur USB-C multiports', 0, 6, 180.00),
+    ('ART021', 'Support ordinateur', 'Accessoires', 'Support ergonomique', 0, 5, 160.00),
+    ('ART022', 'Ventilateur PC', 'Informatique', 'Ventilateur de refroidissement', 0, 5, 75.00),
+    ('ART023', 'Memoire RAM 16Go', 'Informatique', 'Barrette memoire 16 Go', 0, 4, 390.00),
+    ('ART024', 'Telephone IP', 'Telephonie', 'Telephone fixe IP', 0, 3, 780.00),
+    ('ART025', 'Batterie externe', 'Accessoires', 'Batterie externe 10000 mAh', 0, 6, 190.00)
 ON CONFLICT (reference) DO NOTHING;
 
 INSERT INTO fournisseur (nom, telephone, email, adresse, delai_livraison_jours)
@@ -264,33 +201,138 @@ INSERT INTO fournisseur (nom, telephone, email, adresse, delai_livraison_jours)
 SELECT 'Fournisseur B', '0600000002', 'contactB@example.com', 'Rabat, Maroc', 5
 WHERE NOT EXISTS (SELECT 1 FROM fournisseur WHERE nom = 'Fournisseur B');
 
-INSERT INTO article_fournisseur (id_article, id_fournisseur, prix_achat, delai_specifique_jours)
-SELECT a.id_article, f.id_fournisseur, a.prix_unitaire, f.delai_livraison_jours
-FROM article a
-CROSS JOIN fournisseur f
+INSERT INTO article_fournisseur (id_article, id_fournisseur, prix_achat, delai_specifique_jours, principal)
+SELECT a.id_article, f.id_fournisseur, a.prix_unitaire, f.delai_livraison_jours,
+       (a.reference IN ('ART003', 'ART005', 'ART006', 'ART009', 'ART011', 'ART015', 'ART016', 'ART018')) = (f.nom = 'Fournisseur B')
+FROM article a CROSS JOIN fournisseur f
 WHERE f.nom IN ('Fournisseur A', 'Fournisseur B')
 ON CONFLICT (id_article, id_fournisseur) DO NOTHING;
 
--- 120 dated test movements. Initial stock is 30 per article;
--- quantities are small so this sample data does not create negative stock.
-INSERT INTO mouvement
-    (id_article, type_mouvement, quantite, date_mouvement, motif, statut)
-SELECT
-    a.id_article,
-    CASE WHEN g.n % 3 = 0 THEN 'SORTIE' ELSE 'ENTREE' END,
-    ((g.n % 3) + 1)::NUMERIC(12,2),
-    CURRENT_TIMESTAMP - (g.n || ' days')::INTERVAL,
-    CASE WHEN g.n % 3 = 0
-         THEN 'Sortie de demonstration'
-         ELSE 'Reception de demonstration'
-    END,
-    'VALIDE'
-FROM generate_series(1, 120) AS g(n)
-JOIN article a
-  ON a.reference = 'ART' || LPAD((((g.n - 1) % 25) + 1)::TEXT, 3, '0')
+INSERT INTO mouvement (id_article, type_mouvement, quantite, date_mouvement, statut, date_annulation)
+SELECT a.id_article, v.type_mouvement, v.quantite, v.date_mouvement::timestamp, v.statut, v.date_annulation::timestamp
+FROM (VALUES
+    ('ART001', 'ENTREE', 24, '2026-10-01', 'VALIDE', NULL),
+    ('ART002', 'ENTREE', 24, '2026-10-01', 'VALIDE', NULL),
+    ('ART003', 'ENTREE', 33, '2026-10-01', 'VALIDE', NULL),
+    ('ART004', 'ENTREE', 18, '2026-10-01', 'VALIDE', NULL),
+    ('ART005', 'ENTREE', 57, '2026-10-01', 'VALIDE', NULL),
+    ('ART006', 'ENTREE', 53, '2026-10-01', 'VALIDE', NULL),
+    ('ART007', 'ENTREE', 21, '2026-10-01', 'VALIDE', NULL),
+    ('ART008', 'ENTREE', 9, '2026-10-01', 'VALIDE', NULL),
+    ('ART009', 'ENTREE', 31, '2026-10-01', 'VALIDE', NULL),
+    ('ART010', 'ENTREE', 22, '2026-10-01', 'VALIDE', NULL),
+    ('ART011', 'ENTREE', 68, '2026-10-01', 'VALIDE', NULL),
+    ('ART012', 'ENTREE', 27, '2026-10-01', 'VALIDE', NULL),
+    ('ART013', 'ENTREE', 33, '2026-10-01', 'VALIDE', NULL),
+    ('ART014', 'ENTREE', 16, '2026-10-01', 'VALIDE', NULL),
+    ('ART015', 'ENTREE', 70, '2026-10-01', 'VALIDE', NULL),
+    ('ART016', 'ENTREE', 26, '2026-10-01', 'VALIDE', NULL),
+    ('ART017', 'ENTREE', 15, '2026-10-01', 'VALIDE', NULL),
+    ('ART018', 'ENTREE', 44, '2026-10-01', 'VALIDE', NULL),
+    ('ART019', 'ENTREE', 12, '2026-10-01', 'VALIDE', NULL),
+    ('ART020', 'ENTREE', 29, '2026-10-01', 'VALIDE', NULL),
+    ('ART021', 'ENTREE', 24, '2026-10-01', 'VALIDE', NULL),
+    ('ART022', 'ENTREE', 24, '2026-10-01', 'VALIDE', NULL),
+    ('ART023', 'ENTREE', 23, '2026-10-01', 'VALIDE', NULL),
+    ('ART024', 'ENTREE', 11, '2026-10-01', 'VALIDE', NULL),
+    ('ART019', 'SORTIE', 2, '2026-10-06', 'VALIDE', NULL),
+    ('ART024', 'SORTIE', 2, '2026-10-06', 'VALIDE', NULL),
+    ('ART015', 'SORTIE', 4, '2026-10-10', 'VALIDE', NULL),
+    ('ART001', 'SORTIE', 4, '2026-10-11', 'VALIDE', NULL),
+    ('ART016', 'ENTREE', 4, '2026-10-11', 'VALIDE', NULL),
+    ('ART002', 'SORTIE', 4, '2026-10-12', 'VALIDE', NULL),
+    ('ART017', 'SORTIE', 4, '2026-10-12', 'VALIDE', NULL),
+    ('ART003', 'SORTIE', 4, '2026-10-13', 'VALIDE', NULL),
+    ('ART018', 'SORTIE', 4, '2026-10-13', 'VALIDE', NULL),
+    ('ART019', 'SORTIE', 2, '2026-10-13', 'VALIDE', NULL),
+    ('ART024', 'SORTIE', 2, '2026-10-13', 'VALIDE', NULL),
+    ('ART004', 'ENTREE', 10, '2026-10-14', 'ANNULE', '2026-10-15'),
+    ('ART005', 'SORTIE', 4, '2026-10-15', 'VALIDE', NULL),
+    ('ART020', 'ENTREE', 4, '2026-10-15', 'VALIDE', NULL),
+    ('ART006', 'SORTIE', 4, '2026-10-16', 'VALIDE', NULL),
+    ('ART021', 'SORTIE', 4, '2026-10-16', 'VALIDE', NULL),
+    ('ART007', 'SORTIE', 5, '2026-10-17', 'ANNULE', '2026-10-18'),
+    ('ART022', 'SORTIE', 4, '2026-10-17', 'VALIDE', NULL),
+    ('ART008', 'ENTREE', 4, '2026-10-18', 'VALIDE', NULL),
+    ('ART023', 'SORTIE', 4, '2026-10-18', 'VALIDE', NULL),
+    ('ART009', 'SORTIE', 4, '2026-10-19', 'VALIDE', NULL),
+    ('ART010', 'ENTREE', 8, '2026-10-20', 'ANNULE', '2026-10-21'),
+    ('ART019', 'ENTREE', 3, '2026-10-20', 'VALIDE', NULL),
+    ('ART024', 'ENTREE', 3, '2026-10-20', 'VALIDE', NULL),
+    ('ART011', 'SORTIE', 4, '2026-10-21', 'VALIDE', NULL),
+    ('ART012', 'ENTREE', 4, '2026-10-22', 'VALIDE', NULL),
+    ('ART013', 'SORTIE', 4, '2026-10-23', 'VALIDE', NULL),
+    ('ART014', 'SORTIE', 4, '2026-10-24', 'VALIDE', NULL),
+    ('ART019', 'SORTIE', 1, '2026-10-27', 'VALIDE', NULL),
+    ('ART024', 'SORTIE', 1, '2026-10-27', 'VALIDE', NULL),
+    ('ART005', 'SORTIE', 6, '2026-11-03', 'VALIDE', NULL),
+    ('ART010', 'SORTIE', 2, '2026-11-03', 'VALIDE', NULL),
+    ('ART015', 'SORTIE', 20, '2026-11-03', 'VALIDE', NULL),
+    ('ART020', 'SORTIE', 4, '2026-11-03', 'VALIDE', NULL),
+    ('ART001', 'SORTIE', 5, '2026-11-04', 'VALIDE', NULL),
+    ('ART006', 'SORTIE', 15, '2026-11-04', 'VALIDE', NULL),
+    ('ART011', 'SORTIE', 8, '2026-11-04', 'VALIDE', NULL),
+    ('ART016', 'SORTIE', 10, '2026-11-04', 'VALIDE', NULL),
+    ('ART021', 'SORTIE', 2, '2026-11-04', 'VALIDE', NULL),
+    ('ART002', 'SORTIE', 4, '2026-11-05', 'VALIDE', NULL),
+    ('ART007', 'SORTIE', 2, '2026-11-05', 'VALIDE', NULL),
+    ('ART012', 'SORTIE', 3, '2026-11-05', 'VALIDE', NULL),
+    ('ART017', 'SORTIE', 1, '2026-11-05', 'VALIDE', NULL),
+    ('ART022', 'SORTIE', 3, '2026-11-05', 'VALIDE', NULL),
+    ('ART003', 'SORTIE', 3, '2026-11-06', 'VALIDE', NULL),
+    ('ART008', 'SORTIE', 1, '2026-11-06', 'VALIDE', NULL),
+    ('ART013', 'SORTIE', 4, '2026-11-06', 'VALIDE', NULL),
+    ('ART018', 'SORTIE', 5, '2026-11-06', 'VALIDE', NULL),
+    ('ART023', 'SORTIE', 2, '2026-11-06', 'VALIDE', NULL),
+    ('ART004', 'SORTIE', 2, '2026-11-07', 'VALIDE', NULL),
+    ('ART009', 'SORTIE', 3, '2026-11-07', 'VALIDE', NULL),
+    ('ART014', 'SORTIE', 1, '2026-11-07', 'VALIDE', NULL),
+    ('ART005', 'SORTIE', 6, '2026-11-12', 'VALIDE', NULL),
+    ('ART010', 'SORTIE', 2, '2026-11-12', 'VALIDE', NULL),
+    ('ART015', 'SORTIE', 20, '2026-11-12', 'VALIDE', NULL),
+    ('ART020', 'SORTIE', 4, '2026-11-12', 'VALIDE', NULL),
+    ('ART001', 'SORTIE', 5, '2026-11-13', 'VALIDE', NULL),
+    ('ART006', 'SORTIE', 15, '2026-11-13', 'VALIDE', NULL),
+    ('ART011', 'SORTIE', 8, '2026-11-13', 'VALIDE', NULL),
+    ('ART016', 'SORTIE', 10, '2026-11-13', 'VALIDE', NULL),
+    ('ART021', 'SORTIE', 2, '2026-11-13', 'VALIDE', NULL),
+    ('ART002', 'SORTIE', 4, '2026-11-14', 'VALIDE', NULL),
+    ('ART007', 'SORTIE', 2, '2026-11-14', 'VALIDE', NULL),
+    ('ART012', 'SORTIE', 3, '2026-11-14', 'VALIDE', NULL),
+    ('ART017', 'SORTIE', 1, '2026-11-14', 'VALIDE', NULL),
+    ('ART022', 'SORTIE', 3, '2026-11-14', 'VALIDE', NULL),
+    ('ART003', 'SORTIE', 3, '2026-11-15', 'VALIDE', NULL),
+    ('ART008', 'SORTIE', 1, '2026-11-15', 'VALIDE', NULL),
+    ('ART013', 'SORTIE', 4, '2026-11-15', 'VALIDE', NULL),
+    ('ART018', 'SORTIE', 5, '2026-11-15', 'VALIDE', NULL),
+    ('ART023', 'SORTIE', 2, '2026-11-15', 'VALIDE', NULL),
+    ('ART004', 'SORTIE', 2, '2026-11-16', 'VALIDE', NULL),
+    ('ART009', 'SORTIE', 3, '2026-11-16', 'VALIDE', NULL),
+    ('ART014', 'SORTIE', 1, '2026-11-16', 'VALIDE', NULL),
+    ('ART005', 'SORTIE', 6, '2026-11-22', 'VALIDE', NULL),
+    ('ART010', 'SORTIE', 2, '2026-11-22', 'VALIDE', NULL),
+    ('ART015', 'SORTIE', 20, '2026-11-22', 'VALIDE', NULL),
+    ('ART020', 'SORTIE', 4, '2026-11-22', 'VALIDE', NULL),
+    ('ART001', 'SORTIE', 5, '2026-11-23', 'VALIDE', NULL),
+    ('ART006', 'SORTIE', 15, '2026-11-23', 'VALIDE', NULL),
+    ('ART011', 'SORTIE', 8, '2026-11-23', 'VALIDE', NULL),
+    ('ART016', 'SORTIE', 10, '2026-11-23', 'VALIDE', NULL),
+    ('ART021', 'SORTIE', 2, '2026-11-23', 'VALIDE', NULL),
+    ('ART002', 'SORTIE', 4, '2026-11-24', 'VALIDE', NULL),
+    ('ART007', 'SORTIE', 2, '2026-11-24', 'VALIDE', NULL),
+    ('ART012', 'SORTIE', 3, '2026-11-24', 'VALIDE', NULL),
+    ('ART017', 'SORTIE', 1, '2026-11-24', 'VALIDE', NULL),
+    ('ART022', 'SORTIE', 3, '2026-11-24', 'VALIDE', NULL),
+    ('ART003', 'SORTIE', 3, '2026-11-25', 'VALIDE', NULL),
+    ('ART008', 'SORTIE', 1, '2026-11-25', 'VALIDE', NULL),
+    ('ART013', 'SORTIE', 4, '2026-11-25', 'VALIDE', NULL),
+    ('ART018', 'SORTIE', 5, '2026-11-25', 'VALIDE', NULL),
+    ('ART023', 'SORTIE', 2, '2026-11-25', 'VALIDE', NULL),
+    ('ART004', 'SORTIE', 2, '2026-11-26', 'VALIDE', NULL),
+    ('ART009', 'SORTIE', 3, '2026-11-26', 'VALIDE', NULL),
+    ('ART014', 'SORTIE', 1, '2026-11-26', 'VALIDE', NULL)
+) AS v(reference, type_mouvement, quantite, date_mouvement, statut, date_annulation)
+JOIN article a ON a.reference = v.reference
 WHERE NOT EXISTS (SELECT 1 FROM mouvement);
 
--- Demo data verification:
--- SELECT COUNT(*) AS nombre_articles FROM article;
--- SELECT COUNT(*) AS nombre_mouvements FROM mouvement;
--- SELECT * FROM v_etat_stock ORDER BY reference;
+COMMIT;
