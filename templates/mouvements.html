@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div class="titre"><h1>Mouvements</h1>
+<button onclick="formulaire.showModal()">+ Nouveau mouvement</button></div>
+
+<dialog id="formulaire">
+<h1>Nouveau mouvement</h1>
+<form class="grille" method="post" action="/mouvements/ajouter">
+<label>Type<select name="type"><option value="entree">Entrée</option><option value="sortie">Sortie</option></select></label>
+<label>Référence<input name="reference" required></label>
+<label>Quantité<input name="quantite" required></label>
+<label>Motif<input name="motif"></label>
+<button>Enregistrer</button>
+<button type="button" class="gris" onclick="formulaire.close()">Fermer</button>
+</form>
+</dialog>
+
+<section><form class="grille">
+<label>Article<input name="article" value="{{ f.article }}"></label>
+<label>Type<select name="type"><option value="">Tous</option>
+{% for v in ['ENTREE','SORTIE'] %}<option {{ 'selected' if v == f.type }}>{{ v }}</option>{% endfor %}</select></label>
+<label>Statut<select name="statut"><option value="">Tous</option>
+{% for v in ['VALIDE','ANNULE'] %}<option {{ 'selected' if v == f.statut }}>{{ v }}</option>{% endfor %}</select></label>
+<label>Du<input type="date" name="debut" value="{{ f.debut }}"></label>
+<label>Au<input type="date" name="fin" value="{{ f.fin }}"></label>
+<button>Filtrer</button><a href="/mouvements">Effacer</a>
+</form></section>
+
+<section class="defile">
+<h2>{{ lignes|length }} mouvement(s)</h2>
+<table>
+<tr><th>N°</th><th>Article</th><th>Type</th><th>Quantité</th><th>Date</th><th>Statut</th><th>Annulation</th></tr>
+{% for id, ref, type, quantite, jour, statut in lignes %}
+<tr><td>{{ id }}</td><td>{{ ref }}</td><td>{{ type }}</td><td>{{ quantite }}</td><td>{{ jour }}</td><td><span class="badge {{ statut }}">{{ statut }}</span></td>
+<td>{% if statut == 'VALIDE' %}<form method="post" action="/mouvements/annuler">
+<input type="hidden" name="id" value="{{ id }}">
+<input name="motif" placeholder="Motif" required><button class="danger">Annuler</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7">Aucun mouvement pour ces filtres.</td></tr>
+{% endfor %}
+</table></section>
+{% endblock %}
