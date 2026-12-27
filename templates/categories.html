@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Catégories</h1>
+<section><form class="grille">
+<label>Rechercher une catégorie<input name="q" value="{{ q }}"></label>
+<button>Filtrer</button><a href="/categories">Effacer</a></form></section>
+<section class="defile">
+<p>Pour créer une catégorie, ajoutez un article qui la porte.</p>
+<table>
+<tr><th>Catégorie</th><th>Articles</th><th>Renommer</th></tr>
+{% for nom, total in lignes %}
+<tr><td><a href="/articles?categorie={{ nom|urlencode }}">{{ nom }}</a></td><td>{{ total }}</td>
+<td><form method="post" action="/categories/renommer">
+<input type="hidden" name="ancien" value="{{ nom }}">
+<input name="nouveau" placeholder="Nouveau nom" required><button>Renommer</button></form></td></tr>
+{% endfor %}
+</table></section>
+{% endblock %}
