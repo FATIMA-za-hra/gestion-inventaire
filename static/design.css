@@ -1,0 +1,94 @@
+:root{--fond:#eef7fd;--carte:#fff;--texte:#10254a;--doux:#4a6289;--bord:#d6eafa;--titre:#0b2559;--entete:#e0f2fe;--bouton:#0b2559;--sur-bouton:#fff}
+[data-theme="sombre"]{--fond:#081530;--carte:#0f2147;--texte:#e8f1ff;--doux:#a3b8da;--bord:#213a6b;--titre:#fff;--entete:#17305f;--bouton:#7dd3fc;--sur-bouton:#0b2559;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;display:flex;min-height:100vh;font:14px "Segoe UI",sans-serif;background:var(--fond);color:var(--texte)}
+aside{width:230px;flex-shrink:0;background:#0b2559;padding:24px 14px}
+aside strong{display:block;color:#fff;font-size:20px;margin:0 10px 28px}
+aside a{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:6px;border-radius:10px;text-decoration:none;color:#cfe4ff}
+aside a:hover{background:#163a7d}
+aside a.actif{background:#7dd3fc;color:#0b2559;font-weight:700}
+aside svg{flex-shrink:0}
+main{flex:1;min-width:0;padding:20px 26px}
+.barre{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-bottom:14px}
+.avatar{width:38px;height:38px;border-radius:50%;background:#7dd3fc;color:#0b2559;display:grid;place-items:center;font-weight:700;font-size:16px}
+.titre{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:24px;color:var(--titre)}h2{font-size:14px;color:var(--doux);margin:0 0 10px}
+section{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:16px;margin-bottom:16px}
+.grille{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--doux)}
+input,select{height:36px;padding:0 11px;border:1px solid var(--bord);border-radius:8px;font:inherit;background:var(--carte);color:var(--texte)}
+a{color:#0ea5e9}
+button{height:36px;padding:0 16px;border:0;border-radius:8px;background:var(--bouton);color:var(--sur-bouton);font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button.gris{background:var(--entete);color:var(--texte)}
+button.danger{background:transparent;border:1px solid #ef4444;color:#ef4444}
+.grille a{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border:1px solid #7dd3fc;border-radius:8px;background:var(--entete);color:var(--texte);font-weight:600;text-decoration:none}
+.grille a::before{content:"✕";font-size:12px}
+.defile{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--entete);color:var(--titre)}
+th,td{padding:7px 10px;text-align:start;border-bottom:1px solid var(--bord)}
+td form{display:flex;gap:8px;align-items:center;margin:0}
+td button,td input{height:28px;font-size:12px}
+td input{width:120px}
+.badge{padding:2px 9px;border-radius:99px;font-size:11px;background:#dcfce7;color:#166534}
+.STOCK_FAIBLE{background:#fef3c7;color:#92400e}.RUPTURE,.ANNULE{background:#fee2e2;color:#991b1b}
+.message{padding:11px 16px;border-radius:10px;margin-bottom:12px}
+.succes{background:#dcfce7;color:#166534}.erreur{background:#fee2e2;color:#991b1b}
+dialog{background:var(--carte);color:var(--texte);border:0;border-top:6px solid #7dd3fc;border-radius:14px;padding:24px;width:min(520px,92vw)}
+dialog::backdrop{background:rgba(5,15,40,.65)}
+dialog label{flex:1 1 200px}
+.pages{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:10px}
+@media(max-width:700px){body{display:block}aside{width:100%}aside a{display:inline-flex}main{padding:14px}}
+
+/* Logo : petit cadre centré au lieu d'une grande bande blanche */
+.logo{width:104px;height:104px;max-height:none;object-fit:contain;margin:0 auto 14px;padding:10px;border-radius:24px;border:3px solid #7dd3fc}
+aside strong{text-align:center;font-size:17px;margin:0 0 22px;padding-bottom:18px;border-bottom:1px solid rgba(125,211,252,.25)}
+
+/* Barre de gauche */
+aside{width:240px;background:linear-gradient(180deg,#0b2559,#07173a)}
+@media(min-width:701px){aside{position:sticky;top:0;height:100vh;overflow-y:auto}}
+aside a{font-size:14px;transition:background .15s}
+
+/* Contenu */
+main{padding:22px 32px}
+.barre{padding-bottom:12px;border-bottom:1px solid var(--bord)}
+.barre button,.barre select{border:1px solid var(--bord);border-radius:99px;background:var(--carte);color:var(--texte)}
+.avatar{border:2px solid var(--carte);box-shadow:0 0 0 2px #7dd3fc}
+h1{font-size:28px;margin:14px 0 18px}
+section{padding:20px;box-shadow:0 2px 10px rgba(11,37,89,.06)}
+
+/* Champs et boutons */
+input,select,button{border-radius:10px}
+button:not(:disabled):hover{filter:brightness(1.12)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+
+/* Tableaux */
+th,td{padding:11px 12px}
+th{font-weight:600}
+tbody tr:hover td{background:rgba(125,211,252,.14)}
+.badge{font-weight:600;padding:4px 11px}
+
+/* Finitions */
+main{width:100%;max-width:1280px;margin:0 auto}
+h1{letter-spacing:-.3px}
+section{border-radius:16px}
+h2{font-size:15px}
+.grille label{flex:1 1 170px;max-width:260px}
+.grille input,.grille select{width:100%;height:40px}
+.grille button,.grille a{height:40px}
+
+/* "Modifier" devient un vrai bouton, comme "Désactiver" */
+td a{display:inline-flex;align-items:center;height:30px;padding:0 14px;margin-inline-end:8px;border:1px solid #7dd3fc;border-radius:10px;background:var(--entete);color:var(--texte);font-weight:600;font-size:12px;text-decoration:none;vertical-align:middle}
+td a + form{display:inline-flex;vertical-align:middle}
+td button{height:30px}
+button.danger:hover{background:#ef4444;color:#fff}
+
+/* Tableau plus lisible */
+th{white-space:nowrap}
+th:first-child{border-start-start-radius:10px;border-end-start-radius:10px}
+th:last-child{border-start-end-radius:10px;border-end-end-radius:10px}
+tbody tr:nth-child(even) td{background:rgba(125,211,252,.06)}
+tbody tr:hover td{background:rgba(125,211,252,.18)}
+td:first-child{font-weight:600;color:var(--doux)}
+td{font-variant-numeric:tabular-nums}
