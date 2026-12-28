@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Approvisionnements</h1>
+<form method="post"><button name="action" value="proposer">Proposer les achats</button></form>
+<table>
+  <tr><th>Id</th><th>Date</th><th>Référence</th><th>Fournisseur</th><th>Quantité</th><th>Statut</th><th>Action</th></tr>
+  {% for c in commandes %}
+  <tr><td>{{ c.id }}</td><td>{{ c.date }}</td><td>{{ c.reference }}</td><td>{{ c.id_fournisseur }}</td><td>{{ c.quantite }}</td><td>{{ c.statut }}</td>
+    <td>
+      {% for suivant in transitions[c.statut] %}
+      <form method="post">
+        <input type="hidden" name="id" value="{{ c.id }}">
+        <input type="hidden" name="statut" value="{{ suivant }}">
+        <button name="action" value="changer">{{ suivant }}</button>
+      </form>
+      {% endfor %}
+    </td></tr>
+  {% else %}
+  <tr><td colspan="7">Aucune commande</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

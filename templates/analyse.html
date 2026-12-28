@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Analyse de la consommation</h1>
+<form method="get" class="panneau">
+  <input name="reference" placeholder="Référence, ex. ART001" value="{{ request.args.get('reference', '') }}" required>
+  <button>Voir l'évolution</button>
+  <a class="bouton secondaire" href="{{ url_for('analyse') }}">✕ Réinitialiser</a>
+</form>
+{% if graphique %}<img src="data:image/png;base64,{{ graphique }}" alt="Évolution du stock">{% endif %}
+<table>
+  <tr><th>Référence</th><th>Désignation</th><th>Stock</th><th>Conso/jour</th><th>Délai (j)</th><th>Seuil</th><th>À commander</th><th>Statut</th></tr>
+  {% for r in resultats %}
+  <tr><td>{{ r.reference }}</td><td>{{ r.designation }}</td><td>{{ r.stock }}</td><td>{{ r.consommation }}</td>
+      <td>{{ r.delai }}</td><td>{{ r.seuil }}</td><td>{{ r.quantite }}</td>
+      <td><span class="badge {{ r.statut }}">{{ r.statut }}</span></td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

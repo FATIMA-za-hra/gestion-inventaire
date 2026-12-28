@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Tableau de bord</h1>
+<div class="cartes">
+  {% for statut, nombre in statuts.items() %}
+  <div class="carte {{ statut }}"><strong>{{ nombre }}</strong>{{ statut }}</div>
+  {% endfor %}
+</div>
+<img src="data:image/png;base64,{{ graphique_stock }}" alt="Stock et seuil par article">
+{% if graphique_delais %}<img src="data:image/png;base64,{{ graphique_delais }}" alt="Comparaison des délais">{% endif %}
+{% endblock %}

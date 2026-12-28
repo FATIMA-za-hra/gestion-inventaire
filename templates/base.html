@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestion du stock</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside>
+    <h2>Gestion du stock</h2>
+    {% for route, icone, nom in [
+        ('index', '▦', 'Tableau de bord'), ('analyse', '📈', 'Analyse'),
+        ('page_fournisseurs', '🚚', 'Fournisseurs'), ('page_alertes', '🔔', 'Alertes'),
+        ('page_approvisionnements', '📦', 'Approvisionnements'), ('rapport', '📄', 'Rapport')] %}
+    <a href="{{ url_for(route) }}" class="{{ 'actif' if request.endpoint == route }}"><span>{{ icone }}</span>{{ nom }}</a>
+    {% endfor %}
+  </aside>
+  <main>
+    <header><button type="button" class="secondaire" onclick="changerTheme()">🌙</button></header>
+    {% for message in get_flashed_messages() %}<p class="message">{{ message }}</p>{% endfor %}
+    {% block contenu %}{% endblock %}
+  </main>
+  <script>
+    function changerTheme() {
+      const sombre = document.body.classList.toggle("sombre");
+      try { localStorage.setItem("sombre", sombre ? "1" : ""); } catch (e) {}
+    }
+    try { if (localStorage.getItem("sombre")) document.body.classList.add("sombre"); } catch (e) {}
+  </script>
+</body>
+</html>

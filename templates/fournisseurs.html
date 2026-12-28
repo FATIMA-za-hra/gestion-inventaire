@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Fournisseurs</h1>
+<button type="button" onclick="ouvrirAjout()">+ Nouveau fournisseur</button>
+<table>
+  <tr><th>Id</th><th>Nom</th><th>Téléphone</th><th>Email</th><th>Adresse</th><th>Délai (jours)</th><th>Actions</th></tr>
+  {% for f in fournisseurs %}
+  <tr><td>{{ f.id_fournisseur }}</td><td>{{ f.nom }}</td><td>{{ f.telephone }}</td><td>{{ f.email }}</td>
+    <td>{{ f.adresse }}</td><td>{{ f.delai_livraison_jours }}</td>
+    <td>
+      <button type="button" class="secondaire" data-fournisseur='{{ f|tojson }}' onclick="ouvrirModification(this)">Modifier</button>
+      <form method="post" onsubmit="return confirm('Supprimer ce fournisseur ?')">
+        <input type="hidden" name="id_fournisseur" value="{{ f.id_fournisseur }}">
+        <button class="danger" name="action" value="supprimer">Supprimer</button>
+      </form>
+    </td></tr>
+  {% else %}
+  <tr><td colspan="7">Aucun fournisseur</td></tr>
+  {% endfor %}
+</table>
+
+<dialog id="fenetre">
+  <h2 id="titre"></h2>
+  <form method="post" id="formulaire">
+    <input type="hidden" name="id_fournisseur">
+    <label>Nom <input name="nom" required></label>
+    <label>Téléphone <input name="telephone"></label>
+    <label>Email <input type="email" name="email"></label>
+    <label>Adresse <input name="adresse"></label>
+    <label>Délai de livraison (jours) <input type="number" min="0" step="1" name="delai_livraison_jours" required></label>
+    <button name="action" id="valider">Enregistrer</button>
+    <button type="button" class="secondaire" onclick="fenetre.close()">Annuler</button>
+  </form>
+</dialog>
+
+<script>
+  const fenetre = document.getElementById("fenetre");
+  const formulaire = document.getElementById("formulaire");
+
+  function ouvrir(titre, action, valeurs) {
+    formulaire.reset();
+    formulaire.elements["id_fournisseur"].value = "";
+    for (const [nom, valeur] of Object.entries(valeurs)) {
+      if (formulaire.elements[nom]) formulaire.elements[nom].value = valeur ?? "";
+    }
+    document.getElementById("titre").textContent = titre;
+    document.getElementById("valider").value = action;
+    fenetre.showModal();
+  }
+  function ouvrirAjout() { ouvrir("Nouveau fournisseur", "ajouter", {}); }
+  function ouvrirModification(bouton) {
+    ouvrir("Modifier le fournisseur", "modifier", JSON.parse(bouton.dataset.fournisseur));
+  }
+</script>
+{% endblock %}

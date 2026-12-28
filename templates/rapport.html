@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div class="entete-rapport">
+  <div>
+    <h1>Rapport de gestion du stock</h1>
+    <p>Situation au {{ config.date_reference }} · Période analysée : du {{ config.periode_debut }} au {{ config.periode_fin }}</p>
+  </div>
+  <button type="button" class="non-imprimable" onclick="window.print()">Imprimer / PDF</button>
+</div>
+
+<div class="cartes">
+  <div class="carte"><strong>{{ total }}</strong>Articles suivis</div>
+  <div class="carte"><strong>{{ achats|length }}</strong>Articles à réapprovisionner</div>
+  <div class="carte"><strong>{{ unites }}</strong>Unités à commander</div>
+  <div class="carte RUPTURE"><strong>{{ statuts.get('RUPTURE', 0) }}</strong>Ruptures</div>
+</div>
+
+<h3>Répartition par statut</h3>
+<table>
+  <tr><th>Statut</th><th>Articles</th><th>Part</th><th style="width:40%"></th></tr>
+  {% for statut, nombre in statuts.most_common() %}
+  <tr><td><span class="badge {{ statut }}">{{ statut }}</span></td><td>{{ nombre }}</td>
+      <td>{{ (100 * nombre / total)|round|int }} %</td>
+      <td><div class="barre" style="width: {{ 100 * nombre / total }}%"></div></td></tr>
+  {% endfor %}
+</table>
+
+<h3>Achats prioritaires</h3>
+<table>
+  <tr><th>Référence</th><th>Désignation</th><th>Stock</th><th>Seuil</th><th>Quantité</th><th>Statut</th></tr>
+  {% for a in achats %}
+  <tr><td>{{ a.reference }}</td><td>{{ a.designation }}</td><td>{{ a.stock }}</td><td>{{ a.seuil }}</td>
+      <td>{{ a.quantite }}</td><td><span class="badge {{ a.statut }}">{{ a.statut }}</span></td></tr>
+  {% else %}
+  <tr><td colspan="6">Aucun achat nécessaire</td></tr>
+  {% endfor %}
+</table>
+
+<h3>Articles les plus consommés</h3>
+<table>
+  <tr><th>Référence</th><th>Désignation</th><th>Consommation par jour</th></tr>
+  {% for r in top %}
+  <tr><td>{{ r.reference }}</td><td>{{ r.designation }}</td><td>{{ r.consommation }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

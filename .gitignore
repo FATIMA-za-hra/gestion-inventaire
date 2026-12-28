@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 .env
+
+exports/
+messages/*.txt
+db_config.json
