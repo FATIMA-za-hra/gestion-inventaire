@@ -147,3 +147,26 @@ def enregistrer_previsions(resultats, config):
                         {"debut": config["periode_debut"], "fin": config["periode_fin"],
                          "conso": r["consommation"], "delai": r["delai"],
                          "seuil": r["seuil"], "ref": r["reference"]})
+
+
+
+
+def _creer_table_utilisateur(cnx):
+    cnx.execute("""CREATE TABLE IF NOT EXISTS utilisateur (
+                       identifiant  VARCHAR(50) PRIMARY KEY,
+                       mot_de_passe VARCHAR(255) NOT NULL)""")
+
+
+def lire_hash(identifiant):
+    with connexion() as cnx:
+        _creer_table_utilisateur(cnx)
+        ligne = cnx.execute("SELECT mot_de_passe FROM utilisateur WHERE identifiant = %s",
+                            (identifiant,)).fetchone()
+        return ligne["mot_de_passe"] if ligne else None
+
+
+def ajouter_utilisateur(identifiant, empreinte):
+    with connexion() as cnx:
+        _creer_table_utilisateur(cnx)
+        cnx.execute("INSERT INTO utilisateur (identifiant, mot_de_passe) VALUES (%s, %s)",
+                    (identifiant, empreinte))

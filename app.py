@@ -1,4 +1,5 @@
-"""Interface web Flask."""
+"""Lancer : python app.py  puis ouvrir http://localhost:5000"""
+import auth
 from collections import Counter
 
 from flask import Flask, flash, redirect, render_template, request, url_for
@@ -10,9 +11,17 @@ import graphiques_web
 import prevision
 import rapports
 import services
+import web_articles
+import web_categories
+import web_mouvements
+import web_stock
 
 app = Flask(__name__)
-app.secret_key = "cle-locale-de-developpement"
+app.secret_key = auth.cle_secrete()
+app.register_blueprint(auth.bp)
+
+for module in (web_articles, web_categories, web_mouvements, web_stock):
+    app.register_blueprint(module.bp)
 
 
 @app.route("/")
@@ -57,6 +66,7 @@ def page_fournisseurs():
         return redirect(url_for("page_fournisseurs"))
     return render_template("fournisseurs.html", fournisseurs=liste.values())
 
+
 @app.route("/alertes", methods=["GET", "POST"])
 def page_alertes():
     d = services.charger()
@@ -92,5 +102,6 @@ def rapport():
                            achats=d["achats"], top=top,
                            unites=sum(a["quantite"] for a in d["achats"]))
 
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(port=5000, debug=True)

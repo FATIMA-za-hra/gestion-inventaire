@@ -21,7 +21,7 @@
   {% for statut, nombre in statuts.most_common() %}
   <tr><td><span class="badge {{ statut }}">{{ statut }}</span></td><td>{{ nombre }}</td>
       <td>{{ (100 * nombre / total)|round|int }} %</td>
-      <td><div class="barre" style="width: {{ 100 * nombre / total }}%"></div></td></tr>
+      <td><div class="jauge" style="width: {{ 100 * nombre / total }}%"></div></td></tr>
   {% endfor %}
 </table>
 

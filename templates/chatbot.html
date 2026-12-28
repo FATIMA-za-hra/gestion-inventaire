@@ -1,0 +1,84 @@
+<style>
+#botBouton{position:fixed;right:22px;bottom:22px;width:54px;height:54px;border-radius:50%;padding:0;font-size:24px;background:#7dd3fc;color:#0b2559;z-index:20}
+#botFenetre{position:fixed;right:22px;bottom:86px;width:min(340px,92vw);height:440px;display:flex;flex-direction:column;background:var(--carte,#fff);color:var(--texte,#10254a);border:1px solid #7dd3fc;border-radius:14px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:20}
+#botFenetre[hidden]{display:none}
+#botTitre{background:#0b2559;color:#fff;padding:12px 16px;font-weight:700}
+#botMessages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bulle{padding:8px 12px;border-radius:12px;max-width:85%;line-height:1.4}
+.bulle.robot{background:#e0f2fe;color:#0b2559;align-self:flex-start}
+.bulle.moi{background:#0b2559;color:#fff;align-self:flex-end}
+#botIdees{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+#botIdees button{height:28px;font-size:12px;padding:0 10px;background:#e0f2fe;color:#0b2559}
+#botSaisie{display:flex;gap:6px;padding:10px;border-top:1px solid #d6eafa}
+#botSaisie input{flex:1;min-width:0}
+</style>
+
+<button id="botBouton" title="Aide">?</button>
+<div id="botFenetre" hidden>
+  <div id="botTitre">Assistant de l'application</div>
+  <div id="botMessages"></div>
+  <div id="botIdees"></div>
+  <form id="botSaisie">
+    <input id="botQuestion" placeholder="Pose ta question..." autocomplete="off">
+    <button>Envoyer</button>
+  </form>
+</div>
+
+<script>
+(() => {
+  // [mots-clés, réponse] : ajoute tes propres questions ici
+  const aide = [
+    [["desactiv","supprim"], "Désactiver retire un article de la liste sans effacer son historique."],
+    [["modifi"], "Page Articles : clique sur « Modifier » sur la ligne de l'article, change les champs, puis « Enregistrer »."],
+    [["ajout","creer","nouvel","article"], "Page Articles : clique sur « + Nouvel article », remplis les champs, puis « Enregistrer »."],
+    [["categorie","renomm"], "Une catégorie se crée en ajoutant un article qui la porte. La page Catégories permet de la renommer."],
+    [["entree","sortie","mouvement"], "Page Mouvements : clique sur « + Nouveau mouvement », choisis Entrée ou Sortie, la référence et la quantité."],
+    [["annul"], "Page Mouvements : écris le motif sur la ligne, puis « Annuler ». Le mouvement reste dans l'historique."],
+    [["insuffisant","refus","negatif"], "La sortie est refusée si la quantité dépasse le stock disponible."],
+    [["faible","rupture","etat","normal","securite"], "Rupture : stock à 0. Stock faible : stock inférieur ou égal au stock de sécurité. Sinon : Normal."],
+    [["date","historique","passe"], "Page État du stock : choisis une date, puis « Filtrer »."],
+    [["filtr","recherch","efface","trouv"], "Remplis les filtres puis « Filtrer ». « Effacer » les vide."],
+    [["sombre","clair","langue"], "En haut de la page : le bouton lune change le thème, la liste change la langue."]
+  ];
+  const messages = document.getElementById("botMessages");
+  const champ = document.getElementById("botQuestion");
+
+  function ecrire(texte, qui) {
+    const bulle = document.createElement("div");
+    bulle.className = "bulle " + qui;
+    bulle.textContent = texte;
+    messages.append(bulle);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function repondre(question) {
+    // minuscules et sans accents
+    const q = question.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    let meilleure = null, score = 0;
+    for (const [cles, reponse] of aide) {
+      const n = cles.filter(c => q.includes(c)).length;
+      if (n > score) { score = n; meilleure = reponse; }
+    }
+    ecrire(question, "moi");
+    ecrire(meilleure || "Je n'ai pas compris. Essaie avec un mot comme : article, sortie, annuler, rupture.", "robot");
+  }
+
+  ["Ajouter un article", "Annuler un mouvement", "C'est quoi désactiver ?"].forEach(texte => {
+    const b = document.createElement("button");
+    b.textContent = texte;
+    b.onclick = () => repondre(texte);
+    document.getElementById("botIdees").append(b);
+  });
+
+  document.getElementById("botBouton").onclick = () => {
+    const fenetre = document.getElementById("botFenetre");
+    fenetre.hidden = !fenetre.hidden;
+  };
+  document.getElementById("botSaisie").onsubmit = e => {
+    e.preventDefault();
+    if (champ.value.trim()) repondre(champ.value.trim());
+    champ.value = "";
+  };
+  ecrire("Bonjour ! Que veux-tu comprendre dans l'application ?", "robot");
+})();
+</script>

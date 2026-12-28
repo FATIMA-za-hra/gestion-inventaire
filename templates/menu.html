@@ -1,0 +1,15 @@
+<aside>
+<img class="logo" src="{{ url_for('static', filename='logo.png') }}" alt="Logo de l'école">
+<strong>Gestion du stock</strong>
+{% set icones = {
+  '/articles': '<path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10"/>',
+  '/categories': '<path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"/>',
+  '/mouvements': '<path d="M4 8h15l-4-4 M20 16H5l4 4"/>',
+  '/stock': '<path d="M4 20V10 M10 20V4 M16 20v-7 M3 20h18"/>'
+} %}
+{% for url, nom in [('/articles','Articles'),('/categories','Catégories'),('/mouvements','Mouvements'),('/stock','État du stock')] %}
+<a href="{{ url }}" class="{{ 'actif' if request.path == url }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ icones[url]|safe }}</svg>
+{{ nom }}</a>
+{% endfor %}
+</aside>
