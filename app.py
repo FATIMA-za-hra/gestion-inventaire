@@ -1,5 +1,7 @@
 """Lancer : python app.py  puis ouvrir http://localhost:5000"""
 import auth
+import permissions
+from sauvegarde import connecter
 from collections import Counter
 
 from flask import Flask, flash, redirect, render_template, request, url_for
@@ -19,6 +21,7 @@ import web_stock
 app = Flask(__name__)
 app.secret_key = auth.cle_secrete()
 app.register_blueprint(auth.bp)
+app.register_blueprint(permissions.bp)
 
 for module in (web_articles, web_categories, web_mouvements, web_stock):
     app.register_blueprint(module.bp)
@@ -30,11 +33,31 @@ def index():
     d1, d2 = d["config"]["delais_simules_jours"]
     s1, s2 = (prevision.analyser(d["articles"], d["mouvements"], d["stocks"], d["config"], x)
               for x in (d1, d2))
-    return render_template("index.html",
-                           statuts=Counter(r["statut"] for r in d["resultats"]),
-                           graphique_stock=graphiques_web.stock_seuil(d["resultats"]),
-                           graphique_delais=graphiques_web.delais(s1, s2, d1, d2))
 
+    with connecter() as conn:
+        lignes = conn.execute("""
+            SELECT date_mouvement::date,
+                   COALESCE(SUM(quantite) FILTER (WHERE type_mouvement = 'ENTREE'), 0),
+                   COALESCE(SUM(quantite) FILTER (WHERE type_mouvement = 'SORTIE'), 0)
+            FROM mouvement WHERE statut = 'VALIDE'
+            GROUP BY 1 ORDER BY 1""").fetchall()
+
+    top = sorted(d["resultats"], key=lambda r: r["consommation"], reverse=True)[:8]
+    statuts = Counter(r["statut"] for r in d["resultats"])
+
+    return render_template(
+        "index.html",
+        statuts=statuts,
+        graphique_stock=graphiques_web.stock_seuil(d["resultats"]),
+        graphique_delais=graphiques_web.delais(s1, s2, d1, d2),
+        graphique_courbe=graphiques_web.courbe(
+            [l[0] for l in lignes],
+            [float(l[1]) for l in lignes],
+            [float(l[2]) for l in lignes]),
+        graphique_cercle=graphiques_web.cercle(statuts),
+        graphique_histogramme=graphiques_web.histogramme(
+            [r["reference"] for r in top],
+            [float(r["consommation"]) for r in top]))
 
 @app.route("/analyse")
 def analyse():
