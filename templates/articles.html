@@ -1,7 +1,19 @@
 {% extends "base.html" %}
 {% block contenu %}
 <div class="titre"><h1>Articles</h1>
-<button onclick="formulaire.showModal()">+ Nouvel article</button></div>
+<div><button onclick="importation.showModal()">Importer</button>
+<button onclick="formulaire.showModal()">+ Nouvel article</button></div></div>
+
+<dialog id="importation">
+<h1>Importer des articles</h1>
+<p>1. <a href="/articles/modele">Télécharger le modèle</a></p>
+<p>2. Remplissez-le, enregistrez-le au format CSV, puis choisissez-le ici.</p>
+<form class="grille" method="post" action="/articles/importer" enctype="multipart/form-data">
+  <label>Fichier CSV<input type="file" name="fichier" accept=".csv" required></label>
+  <button>Importer</button>
+  <button type="button" class="gris" onclick="importation.close()">Fermer</button>
+</form>
+</dialog>
 
 {% set a = article or ['','','','','','',''] %}
 <dialog id="formulaire">
