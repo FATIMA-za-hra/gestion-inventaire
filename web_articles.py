@@ -1,6 +1,7 @@
-from flask import Blueprint, redirect, render_template, request
+from flask import Blueprint, Response, redirect, render_template, request
 
 import articles
+import import_articles
 from sauvegarde import connecter
 from web_commun import executer, nombre
 
@@ -50,4 +51,18 @@ def enregistrer():
 @bp.post("/desactiver")
 def desactiver():
     executer(lambda: articles.desactiver(request.form["reference"]), "Article désactivé.")
+    return redirect("/articles")
+
+
+@bp.get("/modele")
+def modele():
+    return Response(
+        import_articles.modele(), mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=modele_articles.csv"})
+
+
+@bp.post("/importer")
+def importer():
+    fichier = request.files["fichier"]
+    executer(lambda: import_articles.importer(fichier.read()), "Articles importés.")
     return redirect("/articles")
