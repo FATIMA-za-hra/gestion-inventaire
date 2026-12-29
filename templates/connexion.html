@@ -6,22 +6,80 @@
   <title>Connexion - Gestion du stock</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: "Segoe UI", sans-serif; background: linear-gradient(160deg, #0b2559, #0b4a9e); }
-    form { width: min(360px, 92vw); background: #fff; color: #10254a; padding: 32px; border-radius: 14px; border-top: 6px solid #7dd3fc; }
-    h1 { font-size: 22px; margin: 0 0 20px; text-align: center; }
-    label { display: block; margin-bottom: 14px; font-size: 13px; }
-    input { display: block; width: 100%; height: 38px; margin-top: 4px; padding: 0 11px; border: 1px solid #d6eafa; border-radius: 8px; }
-    button { width: 100%; height: 40px; border: 0; border-radius: 8px; background: #0b2559; color: #fff; font-weight: 600; cursor: pointer; }
-    .erreur { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 8px; font-size: 13px; }
+    body { margin: 0; min-height: 100vh; display: grid; grid-template-columns: 1.3fr 1fr;
+      font-family: "Segoe UI", sans-serif; background: #fff; color: #0c2d48; }
+
+    /* Gauche : la photo */
+    .photo { display: flex; flex-direction: column; justify-content: flex-end; padding: 48px; color: #fff;
+      background: linear-gradient(transparent 30%, rgba(6,40,66,.95)),
+                  url("{{ url_for('static', filename='enset.jpg') }}") center / cover no-repeat, #082f49; }
+    .photo h1 { font-size: 36px; margin: 0 0 10px; }
+    .photo p { font-size: 16px; line-height: 1.6; margin: 0; max-width: 460px; }
+
+    /* Droite : le formulaire */
+    main { position: relative; overflow: hidden; display: grid; place-items: center; padding: 32px 24px; }
+    form { position: relative; z-index: 1; width: min(360px, 100%); }
+    .bandeau { background: #0b4a6f; border-radius: 14px; padding: 14px; margin-bottom: 30px; }
+    .logo { display: block; width: 100%; max-width: 240px; margin: 0 auto;
+      filter: grayscale(1) invert(1) brightness(1.7); mix-blend-mode: screen; }
+    h2 { font-size: 28px; margin: 0 0 6px; }
+    .intro { margin: 0 0 26px; color: #55758c; font-size: 14px; }
+    label { display: block; margin-bottom: 18px; font-size: 13px; font-weight: 600; }
+    input { display: block; width: 100%; height: 46px; margin-top: 6px; padding: 0 12px; border: 0;
+      border-bottom: 2px solid #c5dbe8; font: inherit; color: #0c2d48; background: #f3f9fc; }
+    input:focus { outline: 0; border-bottom-color: #0e7490; }
+    button { width: 100%; height: 48px; margin-top: 8px; border: 0; border-radius: 99px;
+      background: #0b4a6f; color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: transform .2s, box-shadow .2s, background .2s; }
+    button:hover { background: #0e7490; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(11,74,111,.3); }
+    button:focus-visible { outline: 3px solid #67c5e3; outline-offset: 2px; }
+    .erreur { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 8px; }
+
+    /* Bulles qui flottent */
+    main::before, main::after { content: ""; position: absolute; border-radius: 50%;
+      background: linear-gradient(135deg, #bae6fd, #e0f2fe); animation: flotter 7s ease-in-out infinite alternate; }
+    main::before { width: 220px; height: 220px; top: -70px; right: -60px; }
+    main::after { width: 150px; height: 150px; bottom: -40px; left: -40px; animation-delay: -3s; }
+    @keyframes flotter { to { transform: translate(-25px, 30px) scale(1.12); } }
+
+    /* Le formulaire apparaît en glissant */
+    form > * { animation: monter .6s ease-out backwards; }
+    form > :nth-child(2) { animation-delay: .1s; }
+    form > :nth-child(3) { animation-delay: .2s; }
+    form > :nth-child(4) { animation-delay: .3s; }
+    form > :nth-child(5) { animation-delay: .4s; }
+    form > :nth-child(n+6) { animation-delay: .5s; }
+    @keyframes monter { from { opacity: 0; transform: translateY(20px); } }
+
+    @media (max-width: 800px) {
+      body { grid-template-columns: 1fr; }
+      .photo { min-height: 240px; padding: 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    .bandeau { background: none; padding: 0; }
+.logo { filter: none; mix-blend-mode: normal; }
   </style>
 </head>
 <body>
-  <form method="post">
-    <h1>Gestion du stock</h1>
-    {% for message in get_flashed_messages() %}<p class="erreur">{{ message }}</p>{% endfor %}
-    <label>Identifiant <input name="identifiant" autocomplete="username" required autofocus></label>
-    <label>Mot de passe <input type="password" name="mot_de_passe" autocomplete="current-password" required></label>
-    <button>Se connecter</button>
-  </form>
+  <section class="photo">
+    <h1>Gestion des inventaires</h1>
+    <p>Suivez le stock, gérez les fournisseurs et préparez les approvisionnements.</p>
+  </section>
+
+  <main>
+    <form method="post">
+      <div class="bandeau">
+        <img class="logo" src="{{ url_for('static', filename='logo.png') }}" alt="Logo de l'ENSET">
+      </div>
+      <h2>Bienvenue</h2>
+      <p class="intro">Connectez-vous à votre espace.</p>
+      {% for message in get_flashed_messages() %}<p class="erreur">{{ message }}</p>{% endfor %}
+      <label>Identifiant <input name="identifiant" autocomplete="username" required autofocus></label>
+      <label>Mot de passe <input type="password" name="mot_de_passe" autocomplete="current-password" required></label>
+      <button>Se connecter</button>
+    </form>
+  </main>
 </body>
 </html>
