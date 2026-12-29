@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block contenu %}
+<style>
+  .u-champs { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:16px; }
+  .u-titre { margin:18px 0 8px; font-weight:600; }
+  .u-cases { display:flex; flex-wrap:wrap; gap:10px; }
+  .u-cases label.u-case { display:flex; flex-direction:row; align-items:center; gap:8px; margin:0;
+    padding:8px 14px; border:1px solid rgba(100,150,190,.35); border-radius:20px; cursor:pointer; }
+  .u-cases label.u-case:has(input:checked) { background:rgba(40,140,210,.15); border-color:#2b8ac6; }
+  .u-bas { margin-top:18px; display:flex; justify-content:flex-end; }
+  .u-nom { display:flex; align-items:center; gap:10px; font-weight:600; }
+  .u-avatar { width:36px; height:36px; border-radius:50%; flex-shrink:0; display:flex;
+    align-items:center; justify-content:center; background:#0b4a6f; color:#fff; }
+  .u-badge { display:inline-block; padding:6px 14px; border-radius:20px; background:rgba(40,140,210,.18); font-weight:600; }
+  .u-actions { display:flex; gap:10px; margin-top:12px; }
+</style>
+
+<h1>Utilisateurs</h1>
+
+{% macro cases(actives) %}
+<div class="u-cases">
+  {% for code, texte in permissions.items() %}
+  <label class="u-case">
+    <input type="checkbox" name="permissions" value="{{ code }}" style="width:auto;height:auto;margin:0"
+      {{ 'checked' if code in actives }}>{{ texte }}</label>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+<section>
+  <h2>Nouvel utilisateur</h2>
+  <form method="post" action="/utilisateurs/ajouter" autocomplete="off">
+    <div class="u-champs">
+      <label>Identifiant
+        <input name="identifiant" maxlength="50" autocomplete="off" required></label>
+      <label>Mot de passe (8 caractères minimum)
+        <input type="password" name="mot_de_passe" minlength="8" autocomplete="new-password" required></label>
+    </div>
+    <p class="u-titre">Permissions</p>
+    {{ cases([]) }}
+    <div class="u-bas"><button>Ajouter</button></div>
+  </form>
+</section>
+
+<section class="defile">
+  <h2>Liste des utilisateurs ({{ comptes|length }})</h2>
+  <table>
+    <tr><th>Identifiant</th><th>Permissions</th></tr>
+    {% for c in comptes %}
+    <tr>
+      <td>
+        <div class="u-nom">
+          <span class="u-avatar">{{ c.identifiant[0]|upper }}</span>{{ c.identifiant }}
+        </div>
+      </td>
+      <td>
+        {% if c.role == 'admin' %}
+          <span class="u-badge">Administrateur (tous les accès)</span>
+        {% else %}
+          <form method="post" action="/utilisateurs/modifier">
+            <input type="hidden" name="identifiant" value="{{ c.identifiant }}">
+            {{ cases(c.permissions.split(',')) }}
+            <div class="u-actions">
+              <button>Enregistrer</button>
+              <button class="danger" formaction="/utilisateurs/supprimer"
+                onclick="return confirm('Supprimer ce compte ?')">Supprimer</button>
+            </div>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}
