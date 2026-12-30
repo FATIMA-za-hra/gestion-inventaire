@@ -43,6 +43,9 @@ def mettre_a_jour(achats, config):
         alerte = {champ: achat.get(champ) for champ in CHAMPS}
         alerte["date"] = config["date_reference"]
         alerte["etat"] = "OUVERTE"
+        ancienne = journal.get(ref, {})
+        if ancienne.get("etat") == "OUVERTE" and "envoyee" in ancienne:
+            alerte["envoyee"] = ancienne["envoyee"]
         journal[ref] = alerte
         with open(f"messages/{ref}.txt", "w", encoding="utf-8") as f:
             f.write(rediger_message(alerte, config["destinataire_alertes"]))
@@ -57,7 +60,7 @@ def mettre_a_jour(achats, config):
         db.synchroniser_alertes(journal)
     ouvertes = [journal[a["reference"]] for a in achats]
     with open(EXPORT, "w", newline="", encoding="utf-8-sig") as f:
-        ecrivain = csv.DictWriter(f, fieldnames=CHAMPS)
+        ecrivain = csv.DictWriter(f, fieldnames=CHAMPS, extrasaction="ignore")
         ecrivain.writeheader()
         ecrivain.writerows(ouvertes)
     return ouvertes

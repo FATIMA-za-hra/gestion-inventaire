@@ -6,3 +6,8 @@ __pycache__/
 exports/
 messages/*.txt
 db_config.json
+
+mail_config.json
+
+secret.key
+data/utilisateurs.json

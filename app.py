@@ -3,6 +3,7 @@ import auth
 import permissions
 from sauvegarde import connecter
 from collections import Counter
+import mail
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 
@@ -95,7 +96,8 @@ def page_alertes():
     d = services.charger()
     if request.method == "POST":
         alertes.mettre_a_jour(d["achats"], d["config"])
-        flash("Alertes et messages générés")
+        flash("Alertes générées")
+        flash(mail.envoyer_nouvelles())
         return redirect(url_for("page_alertes"))
     return render_template("alertes.html", alertes=alertes.charger_journal().values())
 
