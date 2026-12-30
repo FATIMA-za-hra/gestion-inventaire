@@ -177,3 +177,24 @@ def ajouter_utilisateur(identifiant, empreinte):
         _creer_table_utilisateur(cnx)
         cnx.execute("INSERT INTO utilisateur (identifiant, mot_de_passe) VALUES (%s, %s)",
                     (identifiant, empreinte))
+
+def lier_article(reference, identifiant):
+    """Définit le fournisseur principal d'un article."""
+    with connexion() as cnx:
+        article = cnx.execute("SELECT id_article, prix_unitaire FROM article WHERE UPPER(reference) = UPPER(TRIM(%s))",
+                              (reference,)).fetchone()
+        cnx.execute("UPDATE article_fournisseur SET principal = false WHERE id_article = %s",
+                    (article["id_article"],))
+        cnx.execute("""
+            INSERT INTO article_fournisseur
+                (id_article, id_fournisseur, prix_achat, delai_specifique_jours, principal)
+            SELECT %s, id_fournisseur, %s, delai_livraison_jours, true
+            FROM fournisseur WHERE id_fournisseur = %s
+            ON CONFLICT (id_article, id_fournisseur) DO UPDATE SET principal = true""",
+                    (article["id_article"], article["prix_unitaire"], int(identifiant)))
+
+
+def supprimer_fournisseur(identifiant):
+    with connexion() as cnx:
+        cnx.execute("DELETE FROM article_fournisseur WHERE id_fournisseur = %s", (int(identifiant),))
+        cnx.execute("DELETE FROM fournisseur WHERE id_fournisseur = %s", (int(identifiant),))

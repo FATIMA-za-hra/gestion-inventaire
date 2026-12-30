@@ -1,5 +1,5 @@
 from flask import Blueprint, Response, redirect, render_template, request
-
+import db
 import articles
 import import_articles
 from sauvegarde import connecter
@@ -14,6 +14,15 @@ def chercher(reference):
             "SELECT reference, nom, categorie, description, stock_initial, "
             "stock_securite, prix_unitaire FROM article WHERE reference = %s",
             (reference,)).fetchone()
+
+
+def fournisseur_de(reference):
+    with connecter() as conn:
+        ligne = conn.execute(
+            "SELECT af.id_fournisseur FROM article_fournisseur af "
+            "JOIN article a USING (id_article) WHERE a.reference = %s AND af.principal",
+            (reference,)).fetchone()
+    return str(ligne[0]) if ligne else ""
 
 
 @bp.get("")
@@ -31,7 +40,9 @@ def page():
     return render_template("articles.html", lignes=lignes, q=q,
                            categorie=categorie, etat=etat, categories=toutes,
                            prix=prix,
-                           article=chercher(ref) if ref else None)
+                           article=chercher(ref) if ref else None,
+                           fournisseurs=db.lire("fournisseurs.csv"),
+                           fournisseur_actuel=fournisseur_de(ref) if ref else "")
 
 
 @bp.post("/enregistrer")
@@ -40,13 +51,19 @@ def enregistrer():
     donnees = dict(reference=f["reference"], nom=f["nom"], categorie=f["categorie"],
                    stock_securite=nombre(f["stock_securite"], 0),
                    prix=nombre(f["prix"]), description=f["description"] or None)
-    if f["mode"] == "modifier":
-        executer(lambda: articles.modifier(**donnees), "Article modifié.")
-    else:
-        executer(lambda: articles.ajouter(
-            stock_initial=nombre(f["stock_initial"], 0), **donnees), "Article ajouté.")
-    return redirect("/articles")
+    fournisseur = f.get("id_fournisseur", "")
 
+    def enregistrer_article():
+        if f["mode"] == "modifier":
+            articles.modifier(**donnees)
+        else:
+            articles.ajouter(stock_initial=nombre(f["stock_initial"], 0), **donnees)
+        if fournisseur:
+            db.lier_article(donnees["reference"], fournisseur)
+
+    executer(enregistrer_article,
+             "Article modifié." if f["mode"] == "modifier" else "Article ajouté.")
+    return redirect("/articles")
 
 @bp.post("/desactiver")
 def desactiver():
