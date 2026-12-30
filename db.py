@@ -26,8 +26,9 @@ REQUETES = {
         SELECT a.reference, a.nom AS designation, a.stock_securite::int AS stock_securite,
                f.delai_livraison_jours AS delai_jours
         FROM article a
-        JOIN article_fournisseur af ON af.id_article = a.id_article AND af.principal
-        JOIN fournisseur f ON f.id_fournisseur = af.id_fournisseur
+        LEFT JOIN article_fournisseur af ON af.id_article = a.id_article AND af.principal
+        JOIN fournisseur f ON f.id_fournisseur = COALESCE(af.id_fournisseur,
+             (SELECT MIN(id_fournisseur) FROM fournisseur WHERE actif))
         WHERE a.actif ORDER BY a.reference""",
     "mouvements.csv": """
         SELECT m.id_mouvement::text AS id, m.date_mouvement::date::text AS date, a.reference,
@@ -38,15 +39,21 @@ REQUETES = {
                'ANNULATION', NULL, m.id_mouvement::text
         FROM mouvement m JOIN article a USING (id_article)
         WHERE m.statut = 'ANNULE'
+        UNION ALL
+        SELECT 'I' || id_article, created_at::date::text, reference,
+               'ENTREE', stock_initial::int, ''
+        FROM article WHERE stock_initial > 0
         ORDER BY date""",
     "fournisseurs.csv": """
         SELECT id_fournisseur::text AS id_fournisseur, nom, telephone, email, adresse,
                delai_livraison_jours::text AS delai_livraison_jours
         FROM fournisseur WHERE actif ORDER BY fournisseur.id_fournisseur""",
     "article_fournisseur.csv": """
-        SELECT a.reference, af.id_fournisseur::text AS id_fournisseur,
-               CASE WHEN af.principal THEN '1' ELSE '0' END AS principal
-        FROM article_fournisseur af JOIN article a USING (id_article)""",
+        SELECT a.reference, COALESCE(af.id_fournisseur,
+               (SELECT MIN(id_fournisseur) FROM fournisseur WHERE actif))::text AS id_fournisseur,
+               '1' AS principal
+        FROM article a
+        LEFT JOIN article_fournisseur af ON af.id_article = a.id_article AND af.principal""",
 }
 
 

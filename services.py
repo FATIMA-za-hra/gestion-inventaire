@@ -1,6 +1,6 @@
 """Chargement des données et calculs communs à la console et au web."""
 import json
-
+from datetime import date, timedelta
 import fournisseurs
 import prevision
 
@@ -21,12 +21,21 @@ def stock_a_date(mouvements, reference, jour):
             stock += q if m["type"] == "ENTREE" else -q
     return stock
 
+def completer_dates(config):
+    """Une date laissée vide dans config.json est calculée à partir d'aujourd'hui."""
+    reference = config.get("date_reference") or date.today().isoformat()
+    fin = config.get("periode_fin") or reference
+    duree = max(1, config.get("duree_periode_jours", 30))
+    debut = config.get("periode_debut") or (date.fromisoformat(fin) - timedelta(days=duree - 1)).isoformat()
+    config.update(date_reference=reference, periode_debut=debut, periode_fin=fin)
+    return config
+
 
 def charger():
     """Retourne toutes les données et les résultats de l'analyse."""
     try:
         with open("config.json", encoding="utf-8") as f:
-            config = json.load(f)
+            config = completer_dates(json.load(f))
     except (FileNotFoundError, json.JSONDecodeError):
         raise SystemExit("config.json absent ou invalide")
     liste, rejets = fournisseurs.charger()
